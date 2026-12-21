@@ -19,7 +19,7 @@ import (
 
 const binaryDir = "/tmp/remoteocd/"
 
-func flash(ctx context.Context, cmder board.Boarder, binaries paths.PathList, configs paths.PathList) error {
+func flash(ctx context.Context, cmder board.Boarder, openOCDRoot string, binaries paths.PathList, configs paths.PathList) error {
 	err := cmder.MkDirAll(ctx, binaryDir)
 	if err != nil {
 		return err
@@ -37,7 +37,7 @@ func flash(ctx context.Context, cmder board.Boarder, binaries paths.PathList, co
 		return err
 	}
 
-	args := makeOpenOCDCmd(remoteBinaries, remoteConfigs)
+	args := makeOpenOCDCmd(openOCDRoot, remoteBinaries, remoteConfigs)
 	feedback.Logf("Running command: %s", strings.Join(args, " "))
 	err = cmder.Run(ctx, args...)
 	if err != nil {
@@ -62,14 +62,11 @@ func pushFiles(ctx context.Context, cmder board.Boarder, files []*paths.Path) ([
 	return remoteFiles, nil
 }
 
-const openOCDPath = "/opt/openocd"
-const openOCDBin = openOCDPath + "/bin/openocd"
-
-func makeOpenOCDCmd(binaries []string, configs []string) []string {
+func makeOpenOCDCmd(openOCDRoot string, binaries []string, configs []string) []string {
 	args := []string{
-		openOCDBin, "-d2",
-		"-s", openOCDPath,
-		"-s", openOCDPath + "/share/openocd/scripts",
+		path.Join(openOCDRoot, "bin/openocd"), "-d2",
+		"-s", openOCDRoot,
+		"-s", path.Join(openOCDRoot, "share/openocd/scripts"),
 		"-f", "openocd_gpiod.cfg",
 		"-c", "set filename " + binaries[0], // backward compatibility: first binary is set also as "filename"
 	}
