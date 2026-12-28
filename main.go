@@ -65,6 +65,7 @@ func newVersionCmd() *cobra.Command {
 func newUploadCmd() *cobra.Command {
 	var serial string
 	var adbPath string
+	var openOCDRoot string
 	var password string
 	var address string
 	var files []string
@@ -114,10 +115,11 @@ func newUploadCmd() *cobra.Command {
 				}
 			}
 
-			return flash(cmd.Context(), cmder, binaries, configs)
+			return flash(cmd.Context(), cmder, openOCDRoot, binaries, configs)
 		},
 	}
 	upload.Flags().StringVar(&adbPath, "adb-path", "", "Path to adb binary, if not set it will try to find it")
+	upload.Flags().StringVar(&openOCDRoot, "openocd-root", "/opt/openocd", "Path to the OpenOCD root directory on the board (contains bin/openocd)")
 	upload.Flags().StringVarP(&serial, "serial", "s", "", "USB serial number of the connected board")
 	upload.Flags().StringVarP(&address, "address", "a", "", "SSH address of the remote host")
 	upload.Flags().StringVarP(&password, "password", "p", "", "Password for the SSH connection")
