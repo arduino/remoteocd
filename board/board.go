@@ -10,7 +10,6 @@ import (
 	"context"
 	"io"
 	"os"
-	"strconv"
 	"strings"
 	"sync"
 )
@@ -57,13 +56,15 @@ var OnBoard = sync.OnceValue(func() bool {
 	return false
 })()
 
-// escapeArgs escapes arguments that contain spaces by wrapping them in quotes.
-// This should allow argument forwarding on a remote shells.
+// escapeArgs quotes each argument as one literal word for a remote shell.
 func escapeArgs(args []string) []string {
 	for i, arg := range args {
-		if strings.Contains(arg, " ") {
-			args[i] = strconv.Quote(arg)
-		}
+		args[i] = shellQuote(arg)
 	}
 	return args
+}
+
+// shellQuote quotes s as one literal word for a POSIX shell.
+func shellQuote(s string) string {
+	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 }

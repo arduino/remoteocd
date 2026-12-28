@@ -52,7 +52,7 @@ func (a *ADBCmd) CopyTo(ctx context.Context, src, dst string) error {
 }
 
 func (a *ADBCmd) MkDirAll(ctx context.Context, path string) error {
-	p, err := paths.NewProcess(nil, a.ADBPath, "-s", a.Serial, "shell", "mkdir", "-p", path)
+	p, err := paths.NewProcess(nil, a.ADBPath, "-s", a.Serial, "shell", "mkdir", "-p", shellQuote(path))
 	if err != nil {
 		return err
 	}
