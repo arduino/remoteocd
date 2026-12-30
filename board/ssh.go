@@ -74,7 +74,7 @@ func (c *SSHCmd) CopyTo(ctx context.Context, src, dst string) error {
 
 	session.Stdin = f
 
-	if err := session.Run(fmt.Sprintf("cat > %s", dst)); err != nil {
+	if err := session.Run(fmt.Sprintf("cat > %s", shellQuote(dst))); err != nil {
 		return fmt.Errorf("failed to write file: %w", err)
 	}
 
@@ -88,7 +88,7 @@ func (c *SSHCmd) MkDirAll(ctx context.Context, path string) error {
 	}
 	defer session.Close()
 
-	if err := session.Run(fmt.Sprintf("mkdir -p %s", path)); err != nil {
+	if err := session.Run(fmt.Sprintf("mkdir -p %s", shellQuote(path))); err != nil {
 		return fmt.Errorf("failt to make dir: %w", err)
 	}
 	return nil

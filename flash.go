@@ -68,13 +68,26 @@ func makeOpenOCDCmd(openOCDRoot string, binaries []string, configs []string) []s
 		"-s", openOCDRoot,
 		"-s", path.Join(openOCDRoot, "share/openocd/scripts"),
 		"-f", "openocd_gpiod.cfg",
-		"-c", "set filename " + binaries[0], // backward compatibility: first binary is set also as "filename"
+		"-c", "set filename " + tclQuote(binaries[0]), // backward compatibility: first binary is set also as "filename"
 	}
 	for i, binary := range binaries {
-		args = append(args, "-c", fmt.Sprintf("set filename%d %s", i, binary))
+		args = append(args, "-c", fmt.Sprintf("set filename%d %s", i, tclQuote(binary)))
 	}
 	for _, file := range configs {
-		args = append(args, "-f", file)
+		// OpenOCD runs "-f file" as "script {file}".
+		args = append(args, "-c", "script "+tclQuote(file))
 	}
 	return args
+}
+
+// tclQuote escapes s as one literal word for the OpenOCD Tcl parser.
+func tclQuote(s string) string {
+	var b strings.Builder
+	for _, r := range s {
+		if strings.ContainsRune(`\$[]{}"; `, r) {
+			b.WriteByte('\\')
+		}
+		b.WriteRune(r)
+	}
+	return b.String()
 }
