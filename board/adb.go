@@ -65,7 +65,7 @@ func (a *ADBCmd) MkTempDir(ctx context.Context) (string, error) {
 }
 
 func (a *ADBCmd) RemoveAll(ctx context.Context, path string) error {
-	p, err := paths.NewProcess(nil, a.ADBPath, "-s", a.Serial, "shell", "rm", "-rf", shellQuote(path))
+	p, err := paths.NewProcess(nil, a.ADBPath, "-s", a.Serial, "shell", "rm", "-rf", "--", shellQuote(path))
 	if err != nil {
 		return err
 	}

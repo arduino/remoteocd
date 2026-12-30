@@ -102,7 +102,7 @@ func (c *SSHCmd) RemoveAll(ctx context.Context, path string) error {
 	}
 	defer session.Close()
 
-	if err := session.Run(fmt.Sprintf("rm -rf %s", shellQuote(path))); err != nil {
+	if err := session.Run(fmt.Sprintf("rm -rf -- %s", shellQuote(path))); err != nil {
 		return fmt.Errorf("failed to remove dir: %w", err)
 	}
 	return nil
